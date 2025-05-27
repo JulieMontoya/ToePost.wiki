@@ -1,3 +1,5 @@
+# Testing Strategy
+
 The testing strategy employed is as follows.
 
 First, prove that an area in screen memory  (which is implemented on
@@ -7,7 +9,13 @@ sound.
 Second, use this known good memory as a workspace to hold data and
 instructions while testing the stack and zero page.
 
-Third, step through the rest of memory, testing it.
+Third, test for address clashes between zero page and pages &02, &04,
+&08 and so on up to &40.  This would indicate a problem with the 
+high-order bits of the address bus.  On a PET which is working properly
+but has less than 32KB of RAM fitted, the first unpopulated page will
+clash with zero page.
+
+Last, step through the rest of memory, testing each page on its own.
 
 ## Testing the Workspace
 
@@ -195,7 +203,7 @@ The code below will first be copied to the workspace:
     JMP _bkt5           \  Continue block test routine
 .bt_alt_read
     ORA dummy, X        \  Pick up any ones in alternative location
-    BCC bt_ar_rf       \  Relative branch will survive relocation
+    BCC bt_ar_rf        \  Relative branch will survive relocation
     JMP bkt6a           \  Continue block test routine
 .bt_ar_rf
     JMP catch_groove    \  Should never get called
@@ -292,7 +300,8 @@ The actual code at `bt_write` reads thus:
 with the `base_addr` already having been poked into these instructions.
 If the Carry flag is clear, execution will resume at `wb2`; if the Carry
 flag is set, execution will resume at `_bkt2`.  This allows the same
-code to be called from two different places.
+code to be called from two different places, and continue execution from
+where it left off.
 ```
 ._bkt_0
     LDA #bt_resume MOD 256
@@ -380,7 +389,6 @@ block, then we move to the next position and search again for non-zero
 values; and so on for the entire block.  When the whole block has been
 searched, we increase Y, and keep going until Y reaches 8, after which
 we will have tested every bit in the byte at the write position.
-.........|.........|.........|.........|.........|.........|.........|..
 ```
 .bt_resume
     LDA #&00            \  Put back the 0 that was there originally
@@ -395,6 +403,3 @@ After _either_ successfully testing all 8 bits in the byte _or_ resuming
 from an error, we restore the original zero in the write position and
 move on to the next location.  After testing every location, we jump to
 the return address supplied earlier.
-
-.........|.........|.........|.........|.........|.........|.........|..
-
