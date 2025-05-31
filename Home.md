@@ -40,8 +40,23 @@ with a copy of the sixth row at the end.  This test is proving the
 integrity of the stack and that there are no address clashes between the
 stack and zero page.
 
-If the stack test passes, then zero page will be tested in the same way,
-also looking for address clashes with the stack.
+If the stack test passes, the message "STACK OK" will be appended
+to the third line; otherwise, it will show "STACK FAILED" and a count
+of errors.
+
+After another pause, the refresh test will be performed.  This is
+proving that the stack contents are still all zero after the pause
+(running a tight loop; during which time, the memory would have had long
+enough to decay if it was not being refreshed by the hardware.  During
+the actual memory test, memory locations were being accessed frequently
+enough to cause implicit refreshing.  The delay loop does not access
+enough addresses frequently enough to do this across all rows).
+
+The message "REFRESH OK" or "REFRESH FAILED" and an error count will
+be shown on the fourth line of the screen.
+
+After a further pause, zero page will be tested in the same way as the
+stack, looking for address clashes with the stack.
 
 **By this point, it should be possible to run other test programs.**
 
@@ -52,7 +67,8 @@ involves testing pages &02, &04, &08 and so on up to &40 against page
 and page &20 will clash with page &00 on an 8KB PET.  If there were
 such a thing as a 4KB PET, page &10 would clash with &00.
 
-The final phase of testing involves testing page &02 against &01,
-page &03 against &02, page &04 against &03 and so on up to &3F against
-&3E  (on a 4016)  or &7F against &7E  (on an 4032).
+The final phase of testing involves testing pages &02, &03, &04 and so
+on up to &3F  (on a 4016)  or &7F  (on an 4032)  in isolation without an
+address clash test.
 
+.........|.........|.........|.........|.........|.........|.........|..
