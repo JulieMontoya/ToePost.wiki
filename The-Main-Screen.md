@@ -1,4 +1,5 @@
 ![The Main Screen](https://github.com/JulieMontoya/ToePost/blob/main/screenshots/test_screen.png "The Main Screen")
+
 The main screen is divided into several zones, as follows:
 
 ## CODE AND VARIABLES
